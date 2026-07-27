@@ -1,0 +1,1700 @@
+<!--
+  JS Bilardo — Talha (@TalhaPriemhex)
+  Endüstri Mühendisliği Öğrencisi
+  GitHub/LinkedIn: TalhaPriemhex
+-->
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JS Bilardo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Inter:wght@400;500;600;700;900&display=swap');
+
+        :root {
+            --gold: #f5c842;
+            --green-felt: #166c3a;
+            --wood: #3A1806;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            background: radial-gradient(ellipse at 50% 0%, #1c2a1c 0%, #0d1117 100%);
+            color: white;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+
+        /* ── MENÜ ── */
+        #menu-view {
+            width: 100%;
+            max-width: 420px;
+            padding: 40px 36px;
+            background: linear-gradient(160deg, rgba(22,35,22,0.95) 0%, rgba(10,16,10,0.98) 100%);
+            backdrop-blur: 20px;
+            border-radius: 24px;
+            border: 1px solid rgba(245,200,66,0.18);
+            box-shadow: 0 0 60px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.06);
+        }
+
+        .menu-logo {
+            font-family: 'Oswald', sans-serif;
+            font-size: 58px;
+            font-weight: 700;
+            letter-spacing: 6px;
+            background: linear-gradient(135deg, #f5c842 0%, #e8a020 50%, #f5c842 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(0 0 20px rgba(245,200,66,0.4));
+        }
+
+        .menu-subtitle {
+            font-size: 11px;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.35);
+            font-weight: 500;
+        }
+
+        .menu-divider {
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(to right, transparent, rgba(245,200,66,0.3), transparent);
+            margin: 20px 0;
+        }
+
+        .menu-btn {
+            width: 100%;
+            padding: 14px 20px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 16px;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+        .menu-btn::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, transparent 100%);
+            pointer-events: none;
+        }
+        .menu-btn:hover { transform: translateY(-1px); filter: brightness(1.12); }
+        .menu-btn:active { transform: translateY(0); filter: brightness(0.95); }
+
+        .btn-pvp   { background: linear-gradient(135deg, #166534, #15803d); border-color: rgba(34,197,94,0.3); color: white; }
+        .btn-store { background: linear-gradient(135deg, #1e3a8a, #2563eb); border-color: rgba(96,165,250,0.3); color: white; }
+        .btn-online{ background: linear-gradient(135deg, #4c1d95, #7c3aed); border-color: rgba(167,139,250,0.3); color: white; }
+        .btn-settings{ background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.1); color: rgba(255,255,255,0.6); }
+
+        .ai-section-label {
+            font-size: 10px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.3);
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .ai-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+        .btn-ai-easy   { background: linear-gradient(135deg, #064e3b, #065f46); border-color: rgba(52,211,153,0.3); color: #6ee7b7; font-size:13px; }
+        .btn-ai-medium { background: linear-gradient(135deg, #78350f, #92400e); border-color: rgba(251,191,36,0.3); color: #fde68a; font-size:13px; }
+        .btn-ai-hard   { background: linear-gradient(135deg, #450a0a, #7f1d1d); border-color: rgba(248,113,113,0.3); color: #fca5a5; font-size:13px; }
+
+        /* ── OYUN ALANI ── */
+        #game-layout {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            width: 100%;
+            max-width: 940px;
+        }
+
+        #table-wrapper {
+            position: relative;
+            padding: 10px;
+            background: #000;
+            border-radius: 12px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.9), 0 0 0 1px rgba(255,255,255,0.05);
+        }
+
+        #cue-power-control-wrapper {
+            width: 66px;
+            height: 380px;
+            background: rgba(10,16,10,0.9);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px;
+            cursor: ns-resize;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+            position: relative;
+            overflow: hidden;
+            flex-shrink: 0;
+            touch-action: none;
+        }
+        #cuePowerCanvas { width: 100%; height: 100%; touch-action: none; }
+
+        /* ── PLAYER BADGE ── */
+        .player-badge {
+            background: rgba(10,16,10,0.85);
+            border: 1px solid rgba(255,255,255,0.08);
+            padding: 12px 18px;
+            border-radius: 14px;
+            min-width: 200px;
+            transition: all 0.3s ease;
+        }
+        .player-badge.active {
+            border-color: rgba(59,130,246,0.6);
+            background: rgba(30,58,138,0.15);
+            box-shadow: 0 0 20px rgba(59,130,246,0.2), inset 0 0 20px rgba(59,130,246,0.05);
+        }
+        .player-badge.ai-badge.active {
+            border-color: rgba(239,68,68,0.6);
+            background: rgba(127,29,29,0.15);
+            box-shadow: 0 0 20px rgba(239,68,68,0.2);
+        }
+
+        /* ── ANONSÖRLERİ (Announcement) ── */
+        #announcement {
+            position: absolute;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            pointer-events: none;
+            z-index: 20;
+            opacity: 0;
+            transition: opacity 0.25s ease-in-out;
+            white-space: nowrap;
+        }
+        #announcement.visible { opacity: 1; }
+
+        .ann-pill {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            background: rgba(0,0,0,0.75);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 40px;
+            padding: 8px 24px 6px;
+            gap: 1px;
+        }
+        #announce-title {
+            font-family: 'Oswald', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: #fff;
+            text-transform: uppercase;
+            line-height: 1.1;
+        }
+        #announce-sub {
+            font-size: 11px;
+            color: rgba(255,255,255,0.55);
+            letter-spacing: 0.5px;
+        }
+
+        /* ── ZAR MOD ── */
+        .modal-overlay {
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,0.85);
+            z-index: 100;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .modal-box {
+            background: linear-gradient(160deg, #111a11 0%, #0a100a 100%);
+            border: 1px solid rgba(245,200,66,0.2);
+            border-radius: 20px;
+            padding: 32px;
+            max-width: 440px;
+            width: 92%;
+            position: relative;
+            box-shadow: 0 0 60px rgba(0,0,0,0.8);
+        }
+
+        /* ── ZAR ── */
+        .die {
+            width: 72px; height: 72px;
+            background: white;
+            border-radius: 12px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            padding: 10px;
+            gap: 4px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+            transition: transform 0.1s;
+        }
+        .die.rolling { animation: diceRoll 0.08s infinite; }
+        @keyframes diceRoll {
+            0%   { transform: rotate(-8deg) scale(1.05); }
+            50%  { transform: rotate(8deg) scale(0.97); }
+            100% { transform: rotate(-8deg) scale(1.05); }
+        }
+        .die-pip {
+            border-radius: 50%;
+            background: #111;
+        }
+        .die-pip.hidden { visibility: hidden; }
+        .die.player2-die .die-pip { background: #ef4444; }
+
+        /* ── MAĞAZA ── */
+        .cue-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .cue-card:hover { border-color: rgba(255,255,255,0.2); }
+        .cue-card.selected { border-color: rgba(59,130,246,0.7); background: rgba(30,58,138,0.15); }
+        .cue-card.owned { border-color: rgba(34,197,94,0.5); }
+
+        /* ── AI THINKING ── */
+        .ai-thinking { display: inline-flex; align-items: center; gap: 4px; }
+        .ai-thinking span { width:5px;height:5px;background:#ef4444;border-radius:50%;animation:aiPulse 0.8s infinite; }
+        .ai-thinking span:nth-child(2) { animation-delay:0.2s; }
+        .ai-thinking span:nth-child(3) { animation-delay:0.4s; }
+        @keyframes aiPulse { 0%,100%{opacity:0.3;transform:scale(0.8)} 50%{opacity:1;transform:scale(1.2)} }
+
+        .dot-green{width:7px;height:7px;border-radius:50%;background:#22c55e;animation:blink 1s infinite;}
+        .dot-yellow{width:7px;height:7px;border-radius:50%;background:#eab308;animation:blink 1s infinite;}
+        .dot-red{width:7px;height:7px;border-radius:50%;background:#ef4444;}
+        @keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+
+        canvas#pool-table {
+            display: block;
+            border-radius: 8px;
+            cursor: crosshair;
+            max-width: 100%;
+            height: auto;
+            touch-action: none;
+        }
+        .hidden-view { display: none !important; }
+
+        @media (max-width: 768px) {
+            #game-layout { flex-direction: column-reverse; }
+            #cue-power-control-wrapper { width: 80%; height: 60px; cursor: ew-resize; }
+        }
+    </style>
+</head>
+<body class="py-8">
+
+<!-- ═══════════════════════ ANA MENÜ ═══════════════════════ -->
+<div id="menu-view">
+    <div style="text-align:center;margin-bottom:28px">
+        <div class="menu-logo">BİLARDO</div>
+        <div class="menu-subtitle" style="margin-top:4px">JS Pool — Gerçekçi Fizik</div>
+    </div>
+
+    <div class="menu-divider"></div>
+
+    <div style="display:flex;flex-direction:column;gap:10px">
+        <button id="start-game-btn" class="menu-btn btn-pvp" style="font-size:18px;padding:16px">
+            <span>🎱</span> 2 Oyunculu Maç
+        </button>
+
+        <div>
+            <div class="ai-section-label" style="margin-top:4px">🤖 Yapay Zekaya Karşı</div>
+            <div class="ai-grid">
+                <button id="ai-easy-btn"   class="menu-btn btn-ai-easy">😊<br>Kolay</button>
+                <button id="ai-medium-btn" class="menu-btn btn-ai-medium">😐<br>Orta</button>
+                <button id="ai-hard-btn"   class="menu-btn btn-ai-hard">😈<br>Zor</button>
+            </div>
+        </div>
+
+        <div class="menu-divider"></div>
+
+        <button id="store-btn"  class="menu-btn btn-store">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+            Mağaza
+        </button>
+        <button id="online-btn" class="menu-btn btn-online">🌐 Çevrimiçi Maç Bul</button>
+        <button id="settings-btn" class="menu-btn btn-settings">⚙️ Ayarlar</button>
+    </div>
+</div>
+
+<!-- ═══════════════════════ OYUN SAHNESİ ═══════════════════════ -->
+<div id="game-view" class="hidden-view flex-col items-center w-full px-2">
+
+    <!-- Üst bar -->
+    <div class="mb-3 flex flex-col md:flex-row items-center justify-between w-full max-w-[940px] gap-2">
+        <div>
+            <span class="font-black text-yellow-400 text-2xl tracking-widest" style="font-family:'Oswald',sans-serif">JS BİLARDO</span>
+            <span class="text-gray-500 text-xs ml-3" id="game-mode-label">8-Top Kurallı Maç</span>
+        </div>
+        <div class="flex gap-2 items-center">
+            <span id="online-status-bar" class="hidden text-xs px-3 py-1 rounded-full bg-gray-900 border border-gray-700 text-gray-400 flex items-center gap-2"></span>
+            <button id="back-to-menu-btn" class="px-4 py-2 bg-gray-800 hover:bg-gray-700 border border-gray-700 text-gray-300 rounded-lg text-sm font-semibold transition flex items-center gap-2">
+                ← Menüye Dön
+            </button>
+        </div>
+    </div>
+
+    <!-- HUD -->
+    <div id="game-hud" class="w-full max-w-[940px] flex flex-col md:flex-row justify-between items-stretch md:items-end gap-3 mb-3">
+        <div id="p1-badge" class="player-badge active flex-1">
+            <div class="flex justify-between items-center mb-2">
+                <div class="font-bold text-base text-white" id="p1-name">Oyuncu 1</div>
+                <div id="p1-group" class="text-[10px] font-bold uppercase tracking-wider bg-gray-800 text-gray-400 px-2 py-0.5 rounded">Belirsiz</div>
+            </div>
+            <div id="p1-balls" class="flex gap-1 mt-1 h-6 items-center"></div>
+        </div>
+
+        <div class="bg-black rounded-xl px-5 py-2.5 border border-gray-800 flex flex-col items-center self-center shrink-0">
+            <span class="text-[9px] text-gray-500 uppercase tracking-widest font-bold">SÜRE</span>
+            <span id="timer-display" class="font-mono text-3xl font-bold text-yellow-400 leading-none">30</span>
+        </div>
+
+        <div id="p2-badge" class="player-badge flex-1 flex flex-col items-end">
+            <div class="flex justify-between items-center mb-2 w-full flex-row-reverse">
+                <div class="font-bold text-base text-white" id="p2-name">Oyuncu 2</div>
+                <div id="p2-group" class="text-[10px] font-bold uppercase tracking-wider bg-gray-800 text-gray-400 px-2 py-0.5 rounded">Belirsiz</div>
+            </div>
+            <div id="p2-balls" class="flex gap-1 mt-1 h-6 items-center flex-row-reverse"></div>
+        </div>
+    </div>
+
+    <div id="game-layout">
+        <div id="cue-power-control-wrapper">
+            <canvas id="cuePowerCanvas"></canvas>
+        </div>
+        <div id="table-wrapper">
+            <canvas id="pool-table" width="840" height="480"></canvas>
+            <!-- Dip bant announcement -->
+            <div id="announcement">
+                <div class="ann-pill">
+                    <span id="announce-title"></span>
+                    <span id="announce-sub"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-3 w-full max-w-[940px] flex flex-col sm:flex-row justify-between items-center gap-2">
+        <span id="status-text" class="text-xs text-gray-400 font-medium bg-gray-900 border border-gray-800 px-4 py-2 rounded-lg">Oyun bekleniyor...</span>
+        <button id="reset-btn" class="px-5 py-2 bg-blue-900 hover:bg-blue-800 border border-blue-700 text-blue-200 rounded-full text-sm font-semibold transition">🔄 Topları Yeniden Diz</button>
+    </div>
+</div>
+
+<!-- ═══════════════════════ ZAR MODAL ═══════════════════════ -->
+<div id="dice-modal" class="modal-overlay hidden-view">
+    <div class="modal-box text-center">
+        <h2 style="font-family:'Oswald',sans-serif;font-size:26px;color:var(--gold);letter-spacing:2px;margin-bottom:6px">🎲 ZAR AT</h2>
+        <p class="text-gray-400 text-sm mb-6">Kim önce atacağını belirle!</p>
+
+        <div id="dice-players" class="flex justify-around items-end gap-6 mb-6">
+            <!-- Oyuncu 1 -->
+            <div class="flex flex-col items-center gap-3">
+                <span id="dice-p1-name" class="text-sm font-bold text-blue-300">Oyuncu 1</span>
+                <div id="die1" class="die">
+                    <div class="die-pip hidden"></div><div class="die-pip hidden"></div><div class="die-pip hidden"></div>
+                    <div class="die-pip hidden"></div><div class="die-pip"></div><div class="die-pip hidden"></div>
+                    <div class="die-pip hidden"></div><div class="die-pip hidden"></div><div class="die-pip hidden"></div>
+                </div>
+                <span id="dice-p1-val" class="text-2xl font-black text-white">?</span>
+            </div>
+
+            <div class="text-3xl font-black text-gray-600 self-center pb-4">VS</div>
+
+            <!-- Oyuncu 2 / AI -->
+            <div class="flex flex-col items-center gap-3">
+                <span id="dice-p2-name" class="text-sm font-bold text-red-300">Oyuncu 2</span>
+                <div id="die2" class="die player2-die">
+                    <div class="die-pip hidden"></div><div class="die-pip hidden"></div><div class="die-pip hidden"></div>
+                    <div class="die-pip hidden"></div><div class="die-pip"></div><div class="die-pip hidden"></div>
+                    <div class="die-pip hidden"></div><div class="die-pip hidden"></div><div class="die-pip hidden"></div>
+                </div>
+                <span id="dice-p2-val" class="text-2xl font-black text-white">?</span>
+            </div>
+        </div>
+
+        <div id="dice-result-text" class="text-gray-400 text-sm mb-5 min-h-[20px]"></div>
+
+        <button id="dice-roll-btn" class="w-full py-3 rounded-xl font-bold text-lg transition-all"
+            style="background:linear-gradient(135deg,#b45309,#d97706);color:white;border:1px solid rgba(251,191,36,0.4)">
+            🎲 Zarları At!
+        </button>
+        <button id="dice-start-btn" class="hidden w-full py-3 mt-3 rounded-xl font-bold text-lg"
+            style="background:linear-gradient(135deg,#166534,#16a34a);color:white;border:1px solid rgba(34,197,94,0.4)">
+            🎱 Oyunu Başlat!
+        </button>
+    </div>
+</div>
+
+<!-- ═══════════════════════ MAĞAZA MODAL ═══════════════════════ -->
+<div id="store-modal" class="modal-overlay hidden-view">
+    <div class="modal-box">
+        <button id="store-close" class="absolute top-4 right-4 text-gray-500 hover:text-white text-2xl font-bold w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-700">×</button>
+        <h2 style="font-family:'Oswald',sans-serif;font-size:22px;color:var(--gold);letter-spacing:2px;margin-bottom:4px">🏪 MAĞAZA</h2>
+        <p class="text-gray-500 text-xs mb-4">İstaka koleksiyonun</p>
+        <div class="flex gap-2 mb-5">
+            <div class="bg-gray-900 border border-gray-700 px-3 py-1 rounded-full text-sm text-gray-300">
+                💰 <span id="store-points" class="text-yellow-400 font-bold">0</span> puan
+            </div>
+        </div>
+        <div class="flex flex-col gap-3" id="cue-list"></div>
+    </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// SABITLER & CANVAS
+// ═══════════════════════════════════════════════════════════════
+const menuView = document.getElementById('menu-view');
+const gameView = document.getElementById('game-view');
+let animationFrameId = null;
+
+let gameMode = 'pvp';
+let aiDifficulty = null;
+let aiThinkTimeout = null;
+let diceWinner = null; 
+
+const canvas = document.getElementById('pool-table');
+const ctx    = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+const FRAME_SIZE = 40, CUSHION_DEPTH = 20, POCKET_RADIUS = 18, BALL_RADIUS = 8.5;
+const PLAY_AREA_START_X = FRAME_SIZE + CUSHION_DEPTH + 1;
+const PLAY_AREA_START_Y = FRAME_SIZE + CUSHION_DEPTH + 1;
+const PLAY_AREA_W = W - 2*FRAME_SIZE - 2*CUSHION_DEPTH - 2;
+const PLAY_AREA_H = H - 2*FRAME_SIZE - 2*CUSHION_DEPTH - 2;
+const HEAD_SPOT_X = PLAY_AREA_START_X + PLAY_AREA_W * 0.25;
+const MAX_POWER = 16;
+
+const POCKETS = [
+    {x:FRAME_SIZE,y:FRAME_SIZE},{x:W/2,y:FRAME_SIZE-4},{x:W-FRAME_SIZE,y:FRAME_SIZE},
+    {x:FRAME_SIZE,y:H-FRAME_SIZE},{x:W/2,y:H-FRAME_SIZE+4},{x:W-FRAME_SIZE,y:H-FRAME_SIZE}
+];
+const ANGLED_JAWS = [
+    {x1:63,y1:40,x2:83,y2:60},{x1:40,y1:63,x2:60,y2:83},
+    {x1:390,y1:60,x2:404,y2:40},{x1:450,y1:60,x2:436,y2:40},
+    {x1:757,y1:60,x2:777,y2:40},{x1:800,y1:63,x2:780,y2:83},
+    {x1:63,y1:440,x2:83,y2:420},{x1:40,y1:417,x2:60,y2:397},
+    {x1:390,y1:420,x2:404,y2:440},{x1:450,y1:420,x2:436,y2:440},
+    {x1:757,y1:420,x2:777,y2:440},{x1:800,y1:417,x2:780,y2:397}
+];
+const INNER_CORNERS = [
+    {x:83,y:60},{x:W/2-30,y:60},{x:W/2+30,y:60},{x:W-83,y:60},
+    {x:83,y:H-60},{x:W/2-30,y:H-60},{x:W/2+30,y:H-60},{x:W-83,y:H-60},
+    {x:60,y:83},{x:60,y:H-83},{x:W-60,y:83},{x:W-60,y:H-83}
+];
+const BALL_COLORS = [
+    '#FFFFFF','#F1C40F','#2980B9','#E74C3C','#8E44AD',
+    '#E67E22','#27AE60','#8B0000','#111111','#F1C40F',
+    '#2980B9','#E74C3C','#8E44AD','#E67E22','#27AE60','#8B0000'
+];
+
+// ═══════════════════════════════════════════════════════════════
+// AI ZORLUK PARAMETRELERİ  
+// ═══════════════════════════════════════════════════════════════
+const AI_PROFILES = {
+    easy: {
+        anglePrecision:  0.18,  
+        powerPrecision:  0.30,  
+        planningDepth:   0.10,  
+        bankShotSkill:   0.00,  
+        safetyPlay:      0.00,  
+        shotSelectSmart: 0.20,  
+        thinkDelay:      2500,  
+        maxAngleError:   0.38,  
+        powerErrorRatio: 0.55,
+    },
+    medium: {
+        anglePrecision:  0.62,
+        powerPrecision:  0.68,
+        planningDepth:   0.45,
+        bankShotSkill:   0.15,
+        safetyPlay:      0.20,
+        shotSelectSmart: 0.65,
+        thinkDelay:      2000,
+        maxAngleError:   0.10,  
+        powerErrorRatio: 0.20,
+    },
+    hard: {
+        anglePrecision:  0.98,
+        powerPrecision:  0.95,
+        planningDepth:   0.95,
+        bankShotSkill:   0.85,
+        safetyPlay:      0.70,
+        shotSelectSmart: 1.00,
+        thinkDelay:      1500,
+        maxAngleError:   0.015, 
+        powerErrorRatio: 0.03,  
+    }
+};
+
+// ═══════════════════════════════════════════════════════════════
+// SES
+// ═══════════════════════════════════════════════════════════════
+const audioPaths = {
+    hit:     'https://actions.google.com/sounds/v1/sports/billiard_balls_hit.ogg',
+    cue:     'https://actions.google.com/sounds/v1/weapons/wood_plank_hit.ogg',
+    cushion: 'https://actions.google.com/sounds/v1/foley/wood_desk_bump.ogg',
+    pocket:  'https://actions.google.com/sounds/v1/water/water_drop.ogg'
+};
+const audioObjects = {};
+for (let k in audioPaths) { audioObjects[k] = new Audio(audioPaths[k]); audioObjects[k].preload='auto'; }
+function playSound(type, volume=1) {
+    if (!audioObjects[type]) return;
+    let c = audioObjects[type].cloneNode();
+    c.volume = Math.max(0,Math.min(1,volume)); c.play().catch(()=>{});
+}
+
+// ═══════════════════════════════════════════════════════════════
+// OYUN DEĞİŞKENLERİ
+// ═══════════════════════════════════════════════════════════════
+let gameState = 'AIMING';
+let currentPlayer = 1;
+let player1Group = null, player2Group = null;
+let isBreakShot = true;
+let firstHitBall = null;
+let ballInHand = false;
+let turnTimer = 30, timerInterval = null;
+let ballsPottedThisTurn = [];
+let foulThisTurn = false;
+
+// İstaka vuruş animasyonu
+let cueStrikeAnim = null; 
+
+// Güç kontrolü
+let isPowerDragging = false;
+let powerDragStartY = 0;
+let cuePowerCanvas, cuePowerCtx;
+let currentVisualCueOffset = 0;
+
+// Mouse / pointer
+let mouseX = 0, mouseY = 0;
+let strokeStartX = 0, strokeStartY = 0;
+let strokePhase = 'idle';
+let cueAngle = 0;
+let hitPower = 0;
+let isPointerDown = false;
+
+// Mağaza
+let selectedCue = localStorage.getItem('selectedCue') || 'classic';
+let ownedCues   = JSON.parse(localStorage.getItem('ownedCues') || '["classic"]');
+let playerPoints = parseInt(localStorage.getItem('playerPoints') || '0');
+
+const CUE_CATALOG = [
+    { id:'classic',   name:'Klasik Maun',    desc:'Dengeli ağırlık, pürüzsüz vuruş.',             price:0,   colors:['#1a0b02','#3a1f0b','#e0b888','#f4dca6','#ffffff'], tip:'#0288d1' },
+    { id:'lightning', name:'Yıldırım Mavisi', desc:'Elektrik enerjisi ile dolu profesyonel ıstaka.', price:100, colors:['#0a0a2e','#1a1a6e','#3b82f6','#93c5fd','#ffffff'], tip:'#facc15' }
+];
+
+// ═══════════════════════════════════════════════════════════════
+// ZAR SİSTEMİ
+// ═══════════════════════════════════════════════════════════════
+const PIP_LAYOUTS = {
+    1: [4],
+    2: [2,6],
+    3: [2,4,6],
+    4: [0,2,6,8],
+    5: [0,2,4,6,8],
+    6: [0,2,3,5,6,8]
+};
+
+function renderDie(dieEl, value) {
+    const pips = dieEl.querySelectorAll('.die-pip');
+    const layout = PIP_LAYOUTS[value] || [];
+    pips.forEach((pip, idx) => {
+        pip.classList.toggle('hidden', !layout.includes(idx));
+    });
+}
+
+function rollDie() { return Math.floor(Math.random() * 6) + 1; }
+
+let diceRolled = false;
+let diceRollCount = 0;
+
+function openDiceModal(mode) {
+    diceRolled = false;
+    diceRollCount = 0;
+    const modal = document.getElementById('dice-modal');
+    const isAI = mode.startsWith('ai');
+    document.getElementById('dice-p1-name').textContent = 'Oyuncu 1';
+    document.getElementById('dice-p2-name').textContent = isAI ? '🤖 AI' : 'Oyuncu 2';
+    document.getElementById('dice-p1-val').textContent = '?';
+    document.getElementById('dice-p2-val').textContent = '?';
+    document.getElementById('dice-result-text').textContent = '';
+    document.getElementById('dice-roll-btn').classList.remove('hidden');
+    document.getElementById('dice-start-btn').classList.add('hidden');
+    renderDie(document.getElementById('die1'), 1);
+    renderDie(document.getElementById('die2'), 1);
+    modal.classList.remove('hidden-view');
+}
+
+document.getElementById('dice-roll-btn').addEventListener('click', () => {
+    if (diceRolled) return;
+
+    const die1El = document.getElementById('die1');
+    const die2El = document.getElementById('die2');
+    const rollBtn = document.getElementById('dice-roll-btn');
+    rollBtn.disabled = true;
+
+    die1El.classList.add('rolling');
+    die2El.classList.add('rolling');
+
+    let rollTick = 0;
+    const rollInterval = setInterval(() => {
+        renderDie(die1El, rollDie());
+        renderDie(die2El, rollDie());
+        rollTick++;
+        if (rollTick >= 18) {
+            clearInterval(rollInterval);
+            die1El.classList.remove('rolling');
+            die2El.classList.remove('rolling');
+
+            const v1 = rollDie(), v2 = rollDie();
+            renderDie(die1El, v1);
+            renderDie(die2El, v2);
+            document.getElementById('dice-p1-val').textContent = v1;
+            document.getElementById('dice-p2-val').textContent = v2;
+
+            const resultEl = document.getElementById('dice-result-text');
+            if (v1 > v2) {
+                diceWinner = 1;
+                resultEl.innerHTML = '<span style="color:#60a5fa;font-weight:700">Oyuncu 1 kazandı! İlk atış hakı Oyuncu 1\'de.</span>';
+            } else if (v2 > v1) {
+                diceWinner = 2;
+                const p2Name = gameMode.startsWith('ai') ? 'AI' : 'Oyuncu 2';
+                resultEl.innerHTML = `<span style="color:#f87171;font-weight:700">${p2Name} kazandı! İlk atış hakkı ${p2Name}'de.</span>`;
+            } else {
+                resultEl.innerHTML = '<span style="color:#fde68a;font-weight:700">Beraberlik! Tekrar atılıyor...</span>';
+                setTimeout(() => {
+                    rollBtn.disabled = false;
+                    diceRolled = false;
+                    document.getElementById('dice-roll-btn').click();
+                }, 900);
+                return;
+            }
+
+            diceRolled = true;
+            document.getElementById('dice-start-btn').classList.remove('hidden');
+            rollBtn.classList.add('hidden');
+        }
+    }, 60);
+});
+
+document.getElementById('dice-start-btn').addEventListener('click', () => {
+    document.getElementById('dice-modal').classList.add('hidden-view');
+    actuallyStartGame(gameMode, diceWinner || 1);
+});
+
+// ═══════════════════════════════════════════════════════════════
+// MENÜ BUTONLARI
+// ═══════════════════════════════════════════════════════════════
+function startGame(mode) {
+    gameMode = mode;
+    aiDifficulty = mode.startsWith('ai') ? mode.split('-')[1] : null;
+    openDiceModal(mode);
+}
+
+function actuallyStartGame(mode, firstPlayer) {
+    menuView.classList.add('hidden-view');
+    gameView.classList.remove('hidden-view');
+    gameView.style.display = 'flex';
+
+    document.getElementById('p1-name').textContent = 'Oyuncu 1';
+    if (aiDifficulty) {
+        const labels = {easy:'Kolay AI',medium:'Orta AI',hard:'Zor AI'};
+        document.getElementById('p2-name').textContent = '🤖 ' + labels[aiDifficulty];
+        document.getElementById('p2-badge').classList.add('ai-badge');
+    } else {
+        document.getElementById('p2-name').textContent = 'Oyuncu 2';
+        document.getElementById('p2-badge').classList.remove('ai-badge');
+    }
+    document.getElementById('game-mode-label').textContent =
+        aiDifficulty ? `AI Modu – ${aiDifficulty}` : '8-Top Kurallı Maç';
+
+    initGameRules(firstPlayer);
+    initTable();
+    initPowerControl();
+    if (!animationFrameId) gameLoop();
+}
+
+document.getElementById('start-game-btn').addEventListener('click', () => startGame('pvp'));
+document.getElementById('ai-easy-btn').addEventListener('click',   () => startGame('ai-easy'));
+document.getElementById('ai-medium-btn').addEventListener('click', () => startGame('ai-medium'));
+document.getElementById('ai-hard-btn').addEventListener('click',   () => startGame('ai-hard'));
+
+document.getElementById('back-to-menu-btn').addEventListener('click', () => {
+    gameView.classList.add('hidden-view');
+    gameView.style.display = '';
+    menuView.classList.remove('hidden-view');
+    if (animationFrameId) { cancelAnimationFrame(animationFrameId); animationFrameId = null; }
+    clearInterval(timerInterval);
+    if (aiThinkTimeout) { clearTimeout(aiThinkTimeout); aiThinkTimeout = null; }
+    strokePhase = 'idle'; hitPower = 0; currentVisualCueOffset = 0;
+    cueStrikeAnim = null;
+});
+
+document.getElementById('reset-btn').addEventListener('click', () => {
+    if (aiThinkTimeout) { clearTimeout(aiThinkTimeout); aiThinkTimeout = null; }
+    clearInterval(timerInterval);
+    strokePhase = 'idle'; hitPower = 0; isPointerDown = false;
+    currentVisualCueOffset = 0; cueStrikeAnim = null;
+    initGameRules(1);
+    initTable();
+    if (!animationFrameId) gameLoop();
+});
+
+document.getElementById('settings-btn').addEventListener('click', () => alert('Ayarlar yakında eklenecek.'));
+
+// ═══════════════════════════════════════════════════════════════
+// MAĞAZA
+// ═══════════════════════════════════════════════════════════════
+document.getElementById('store-btn').addEventListener('click', openStore);
+document.getElementById('store-close').addEventListener('click', () => document.getElementById('store-modal').classList.add('hidden-view'));
+
+function openStore() {
+    document.getElementById('store-points').textContent = playerPoints;
+    renderCueList();
+    document.getElementById('store-modal').classList.remove('hidden-view');
+}
+
+function renderCueList() {
+    const list = document.getElementById('cue-list');
+    list.innerHTML = '';
+    CUE_CATALOG.forEach(cue => {
+        const owned = ownedCues.includes(cue.id), current = selectedCue === cue.id;
+        const div = document.createElement('div');
+        div.className = `cue-card ${current?'selected':''} ${owned?'owned':''}`;
+        const preview = `<svg width="80" height="12" viewBox="0 0 80 12"><defs><linearGradient id="cg${cue.id}" x1="0" y1="0" x2="1" y2="0">${cue.colors.map((c,i)=>`<stop offset="${i/(cue.colors.length-1)*100}%" stop-color="${c}"/>`).join('')}</linearGradient></defs><polygon points="0,4 70,5.5 70,6.5 0,8" fill="url(#cg${cue.id})"/><rect x="70" y="4.5" width="3" height="3" fill="${cue.tip}" rx="1"/></svg>`;
+        div.innerHTML = `<div class="flex items-center gap-3"><div>${preview}</div><div class="flex-1"><div class="font-bold text-white text-sm">${cue.name}</div><div class="text-xs text-gray-500">${cue.desc}</div></div><div class="text-right">${owned?`<button class="cue-action-btn text-xs px-3 py-1 rounded-lg font-bold ${current?'bg-blue-700 text-white':'bg-gray-700 hover:bg-gray-600 text-gray-200'}" data-id="${cue.id}">${current?'✓ Seçili':'Seç'}</button>`:`<button class="cue-action-btn text-xs px-3 py-1 rounded-lg font-bold bg-yellow-700 hover:bg-yellow-600 text-white" data-id="${cue.id}" data-price="${cue.price}">💰 ${cue.price}</button>`}</div></div>`;
+        list.appendChild(div);
+    });
+    list.querySelectorAll('.cue-action-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const id = btn.dataset.id, price = parseInt(btn.dataset.price||'0');
+            if (ownedCues.includes(id)) { selectedCue=id; localStorage.setItem('selectedCue',id); renderCueList(); }
+            else if (playerPoints>=price) {
+                playerPoints-=price; ownedCues.push(id); selectedCue=id;
+                localStorage.setItem('playerPoints',playerPoints); localStorage.setItem('ownedCues',JSON.stringify(ownedCues)); localStorage.setItem('selectedCue',id);
+                document.getElementById('store-points').textContent=playerPoints; renderCueList();
+            } else { console.log(`Yeterli puan yok. Gereken:${price}, Mevcut:${playerPoints}`); alert(`Yeterli puan yok! ${price} puan gerekli.`); }
+        });
+    });
+}
+
+// ═══════════════════════════════════════════════════════════════
+// GÜÇ KONTROLÜ (SOL PANEL)
+// ═══════════════════════════════════════════════════════════════
+function initPowerControl() {
+    cuePowerCanvas = document.getElementById('cuePowerCanvas');
+    cuePowerCtx = cuePowerCanvas.getContext('2d');
+    const rect = cuePowerCanvas.parentElement.getBoundingClientRect();
+    cuePowerCanvas.width = rect.width || 66;
+    cuePowerCanvas.height = rect.height || 380;
+
+    cuePowerCanvas.parentElement.addEventListener('mousedown', handlePowerDragStart);
+    cuePowerCanvas.parentElement.addEventListener('touchstart', handlePowerDragStart, {passive:false});
+    window.addEventListener('mousemove', handlePowerDragMove);
+    window.addEventListener('touchmove', handlePowerDragMove, {passive:false});
+    window.addEventListener('mouseup', handlePowerDragEnd);
+    window.addEventListener('touchend', handlePowerDragEnd, {passive:false});
+    drawCuePowerControl();
+}
+
+function getPowerCanvasPos(e) {
+    const rect = cuePowerCanvas.getBoundingClientRect();
+    if (e.touches?.length > 0) return {x:e.touches[0].clientX-rect.left, y:e.touches[0].clientY-rect.top};
+    if (e.changedTouches?.length > 0) return {x:e.changedTouches[0].clientX-rect.left, y:e.changedTouches[0].clientY-rect.top};
+    return {x:e.clientX-rect.left, y:e.clientY-rect.top};
+}
+
+function drawCuePowerControl() {
+    if (!cuePowerCtx) return;
+    const w = cuePowerCanvas.width, h = cuePowerCanvas.height;
+    cuePowerCtx.clearRect(0,0,w,h);
+
+    cuePowerCtx.strokeStyle = 'rgba(255,255,255,0.04)';
+    cuePowerCtx.lineWidth = 1;
+    for (let y = 0; y < h; y += 20) {
+        cuePowerCtx.beginPath(); cuePowerCtx.moveTo(0,y); cuePowerCtx.lineTo(w,y); cuePowerCtx.stroke();
+    }
+
+    if (hitPower > 0) {
+        const ratio = hitPower / MAX_POWER;
+        const barH  = h * ratio;
+        const grad  = cuePowerCtx.createLinearGradient(0,h-barH,0,h);
+        grad.addColorStop(0,'#22c55e'); grad.addColorStop(0.5,'#eab308'); grad.addColorStop(1,'#ef4444');
+        cuePowerCtx.fillStyle = grad;
+        cuePowerCtx.fillRect(w-8, h-barH, 8, barH);
+
+        cuePowerCtx.fillStyle = 'rgba(255,255,255,0.6)';
+        cuePowerCtx.font = 'bold 9px Inter';
+        cuePowerCtx.textAlign = 'center';
+        cuePowerCtx.fillText(Math.round(ratio*100)+'%', w/2, h-barH-5);
+    }
+
+    const yOffset = currentVisualCueOffset;
+    const cueData = getCueColors();
+    const cueH    = h * 1.4;
+    const startY  = h * 0.08 + yOffset;
+
+    cuePowerCtx.save();
+    cuePowerCtx.translate(w/2, startY);
+
+    let cg = cuePowerCtx.createLinearGradient(0, 0, 0, cueH);
+    cueData.colors.forEach((c,i) => cg.addColorStop(i/(cueData.colors.length-1), c));
+    cuePowerCtx.beginPath();
+    cuePowerCtx.moveTo(-3.5,0); cuePowerCtx.lineTo(3.5,0);
+    cuePowerCtx.lineTo(6.5,cueH); cuePowerCtx.lineTo(-6.5,cueH);
+    cuePowerCtx.fillStyle = cg; cuePowerCtx.fill();
+
+    cuePowerCtx.fillStyle = cueData.tip;
+    cuePowerCtx.fillRect(-3.5,-9,7,9);
+
+    cuePowerCtx.fillStyle = 'rgba(0,0,0,0.3)';
+    cuePowerCtx.fillRect(-6.5, cueH*0.18, 13, 3);
+    cuePowerCtx.fillRect(-6.5, cueH*0.22, 13, 2);
+
+    cuePowerCtx.restore();
+
+    cuePowerCtx.fillStyle = 'rgba(255,255,255,0.2)';
+    cuePowerCtx.font = 'bold 8px Inter';
+    cuePowerCtx.textAlign = 'center';
+    cuePowerCtx.letterSpacing = '2px';
+    cuePowerCtx.fillText('GÜÇ', w/2, h-4);
+}
+
+function handlePowerDragStart(e) {
+    if (gameView.classList.contains('hidden-view')) return;
+    if (gameState !== 'AIMING' || (aiDifficulty && currentPlayer===2)) return;
+    e.preventDefault();
+    isPowerDragging = true;
+    powerDragStartY = getPowerCanvasPos(e).y;
+    currentVisualCueOffset = 0; hitPower = 0;
+    drawCuePowerControl();
+}
+function handlePowerDragMove(e) {
+    if (!isPowerDragging) return;
+    if (e.cancelable) e.preventDefault();
+    const dy = getPowerCanvasPos(e).y - powerDragStartY;
+    const maxDrag = cuePowerCanvas.height - 20;
+    const drag = Math.max(0, Math.min(maxDrag, dy));
+    currentVisualCueOffset = drag;
+    hitPower = (drag / maxDrag) * MAX_POWER;
+    drawCuePowerControl();
+}
+function handlePowerDragEnd(e) {
+    if (!isPowerDragging) return;
+    isPowerDragging = false;
+    const wb = balls.find(b => b.number===0);
+    if (wb && wb.active && hitPower > 0.5) {
+        triggerCueStrikeAnim(hitPower);
+    } else {
+        gameState = 'AIMING';
+    }
+    hitPower = 0; currentVisualCueOffset = 0;
+    drawCuePowerControl();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ISTAKA VURUŞ ANİMASYONU
+// ═══════════════════════════════════════════════════════════════
+function triggerCueStrikeAnim(power) {
+    const totalFrames = 14;
+    cueStrikeAnim = { active: true, frame: 0, totalFrames, angle: cueAngle, power: power, phase: 'forward' };
+}
+
+function updateCueStrikeAnim() {
+    if (!cueStrikeAnim || !cueStrikeAnim.active) return;
+
+    cueStrikeAnim.frame++;
+    const progress = cueStrikeAnim.frame / cueStrikeAnim.totalFrames;
+
+    if (progress >= 1.0) {
+        const wb = balls.find(b => b.number===0);
+        if (wb && wb.active) {
+            wb.vx = Math.cos(cueStrikeAnim.angle) * cueStrikeAnim.power;
+            wb.vy = Math.sin(cueStrikeAnim.angle) * cueStrikeAnim.power;
+            playSound('cue', Math.min(1, cueStrikeAnim.power/MAX_POWER + 0.3));
+            gameState = 'MOVING';
+            isBreakShot = false; ballInHand = false;
+            updateHUD();
+        }
+        cueStrikeAnim = null;
+    }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// OYUN KURALLARI
+// ═══════════════════════════════════════════════════════════════
+function initGameRules(firstPlayer = 1) {
+    currentPlayer = firstPlayer;
+    player1Group = null; player2Group = null;
+    isBreakShot = true; foulThisTurn = false;
+    ballsPottedThisTurn = []; firstHitBall = null;
+    ballInHand = false; strokePhase = 'idle'; hitPower = 0; isPointerDown = false;
+    cueStrikeAnim = null;
+    updateHUD();
+    startTimer();
+
+    const firstName = firstPlayer === 1 ? 'Oyuncu 1' : (aiDifficulty ? '🤖 AI' : 'Oyuncu 2');
+    showAnnouncement(`🎱 Oyun Başladı!`, `İlk atış: ${firstName}`);
+
+    if (aiDifficulty && firstPlayer === 2) {
+        setTimeout(() => { if (gameState === 'PLACING') { autoPlaceWhiteForAI(); } }, 800);
+    }
+}
+
+function getBallGroup(n) {
+    if (n>=1&&n<=7) return 'DÜZ';
+    if (n>=9&&n<=15) return 'ÇİZGİLİ';
+    return null;
+}
+
+const ANN_MESSAGES = {
+    nice:       ['Güzel Vuruş! 👏','Mükemmel! ✨','İyi Atış! 🎯','Harika! 🔥'],
+    combo:      ['COMBO! 🔥🔥','ÇİFT! 💪','ART ARDA! ⚡'],
+    foul:       ['FAUL! ⛔','Dikkat! Faul! ⚠️'],
+    sideChange: ['SIRA DEĞİŞTİ ↔️'],
+    yourGroup:  ['GRUP BELİRLENDİ! 🎱'],
+    blackshot:  ['SİYAH TOP SIRASI! 🖤'],
+};
+function randMsg(key) { const arr=ANN_MESSAGES[key]; return arr[Math.floor(Math.random()*arr.length)]; }
+
+function evaluateTurn(timeOut=false) {
+    let scratch     = ballsPottedThisTurn.some(b=>b.number===0);
+    let eightPotted = ballsPottedThisTurn.find(b=>b.number===8);
+
+    let myGroup     = currentPlayer===1 ? player1Group : player2Group;
+    let myBallsLeft = balls.filter(b=>b.active&&b.number!==0&&b.number!==8&&getBallGroup(b.number)===myGroup);
+
+    // ── 1. OYUN BİTİŞ ──
+    if (eightPotted) {
+        clearInterval(timerInterval); gameState='GAMEOVER';
+        
+        let winnerNum = null;
+        let msg = '';
+        if (scratch) { winnerNum = currentPlayer===1 ? 2 : 1; msg = 'Siyahı atarken beyazı deldirdin.'; }
+        else if (myGroup&&myBallsLeft.length>0) { winnerNum = currentPlayer===1 ? 2 : 1; msg = 'Topların bitmeden siyahı soktun.'; }
+        else if (!myGroup) { winnerNum = currentPlayer===1 ? 2 : 1; msg = 'Grup belirlenmeden siyahı soktun.'; }
+        else { winnerNum = currentPlayer; msg = `Siyah topu başarıyla soktun 🏆`; }
+
+        let wName = winnerNum === 1 ? 'OYUNCU 1' : (aiDifficulty ? '🤖 YAPAY ZEKA' : 'OYUNCU 2');
+        showAnnouncement(`${wName} KAZANDI!`, msg);
+        updateHUD(); return;
+    }
+
+    // ── 2. FAUL KONTROLLERİ ──
+    let foulReason = null;
+    if (timeOut) foulReason = 'Atış süresi doldu.';
+    else if (scratch) foulReason = 'Beyaz top deliğe girdi.';
+    else if (!firstHitBall) foulReason = 'Hiçbir topa dokunmadın.';
+    else {
+        const hg = getBallGroup(firstHitBall.number);
+        if (firstHitBall.number === 8) {
+            // SADECE topları bitmediyse 8'e vurmak fauldür. 
+            // Toplar bittiyse (myBallsLeft.length === 0) 8'e vurmak yasal ve zorunludur!
+            if (!myGroup || myBallsLeft.length > 0) {
+                foulReason = 'İlk temas siyah top (8) olmamalıydı.';
+            }
+        } else if (myGroup && hg !== myGroup) {
+            foulReason = `Yanlış gruba vurdun! (Senin hedefin: ${myGroup})`;
+        }
+    }
+
+    if (foulReason) { foulThisTurn=true; ballInHand=true; showAnnouncement(randMsg('foul'), foulReason); }
+
+    // ── 3. GRUP & SIRA ──
+    let pottedOwn = false;
+    const validPotted = ballsPottedThisTurn.filter(b=>b.number!==0&&b.number!==8);
+
+    if (!foulThisTurn && validPotted.length > 0) {
+        if (player1Group===null) {
+            const grp = getBallGroup(validPotted[0].number);
+            if (grp) {
+                if (currentPlayer===1){player1Group=grp; player2Group=grp==='DÜZ'?'ÇİZGİLİ':'DÜZ';}
+                else {player2Group=grp; player1Group=grp==='DÜZ'?'ÇİZGİLİ':'DÜZ';}
+                myGroup=grp; pottedOwn=true;
+                showAnnouncement(randMsg('yourGroup'), `Oyuncu ${currentPlayer}: ${grp} toplar senin!`);
+            }
+        } else {
+            pottedOwn = validPotted.some(b=>getBallGroup(b.number)===myGroup);
+            if (pottedOwn && !foulThisTurn) {
+                if (validPotted.length >= 2) showAnnouncement(randMsg('combo'), `${validPotted.length} top birden!`);
+                else showAnnouncement(randMsg('nice'));
+            }
+        }
+    }
+
+    let switchTurn = foulThisTurn || !pottedOwn;
+    if (switchTurn && !foulThisTurn) showAnnouncement(randMsg('sideChange'));
+    if (switchTurn) currentPlayer = currentPlayer===1 ? 2 : 1;
+
+    let wb = balls.find(b=>b.number===0);
+    if (scratch) {
+        wb.active=true; wb.scale=1; wb.vx=0; wb.vy=0; wb.pocketing=null;
+        wb.x=HEAD_SPOT_X; wb.y=H/2;
+    }
+
+    ballsPottedThisTurn = []; firstHitBall = null;
+    gameState = 'AIMING'; foulThisTurn = false;
+    updateHUD(); startTimer();
+
+    const newMyGroup = currentPlayer===1 ? player1Group : player2Group;
+    const newMyBalls = balls.filter(b=>b.active&&b.number!==0&&b.number!==8&&getBallGroup(b.number)===newMyGroup);
+    if (newMyGroup && newMyBalls.length===0) {
+        setTimeout(()=>showAnnouncement(randMsg('blackshot'),`Artık sadece siyah topu sok!`), 200);
+    }
+
+    if (aiDifficulty && currentPlayer===2) {
+        if (ballInHand) { setTimeout(()=>{ if(gameState==='AIMING'&&currentPlayer===2){autoPlaceWhiteForAI();} },600); }
+        else scheduleAIMove();
+    }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// HUD & ZAMANLAYICI
+// ═══════════════════════════════════════════════════════════════
+function renderPlayerBalls(containerId, group) {
+    const container = document.getElementById(containerId);
+    container.innerHTML = '';
+    if (!group) { container.innerHTML='<span class="text-[10px] text-gray-600 italic">Grup belirsiz</span>'; return; }
+    let s=group==='DÜZ'?1:9, e=group==='DÜZ'?7:15, active=0;
+    for (let i=s;i<=e;i++) {
+        const b=balls.find(b=>b.number===i), isA=b&&b.active;
+        const col=BALL_COLORS[i];
+        const bg=i>8?`background:linear-gradient(to bottom,#f8f8f8 20%,${col} 20%,${col} 80%,#f8f8f8 80%);`:`background-color:${col};`;
+        const op=isA?'opacity-100':'opacity-20 grayscale';
+        container.innerHTML+=`<div class="w-5 h-5 rounded-full border border-gray-900 flex items-center justify-center ${op}" style="${bg}"><div class="w-2.5 h-2.5 bg-white rounded-full flex items-center justify-center"><span style="font-size:7px;font-weight:900;color:#000">${i}</span></div></div>`;
+        if(isA) active++;
+    }
+    if (active===0) {
+        const b8=balls.find(b=>b.number===8), isA=b8&&b8.active;
+        const fd=containerId==='p1-balls'?'flex-row':'flex-row-reverse';
+        container.innerHTML=`<div class="flex items-center gap-2 ${fd}"><span class="text-[10px] text-yellow-400 font-bold animate-pulse">🖤 Siyah sıra!</span></div>`;
+    }
+}
+
+function updateHUD() {
+    const p1A=currentPlayer===1;
+    document.getElementById('p1-badge').className=p1A?'player-badge active flex-1':'player-badge flex-1 opacity-60';
+    document.getElementById('p2-badge').className=!p1A?`player-badge active flex-1 flex flex-col items-end${aiDifficulty?' ai-badge':''}`:`player-badge flex-1 flex flex-col items-end${aiDifficulty?' ai-badge':''} opacity-60`;
+
+    const sg=(id,g)=>{const el=document.getElementById(id);el.innerText=g||'Grup Belirsiz';el.className=`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded ${g?'bg-yellow-700 text-yellow-100':'bg-gray-800 text-gray-500'}`;};
+    sg('p1-group',player1Group); sg('p2-group',player2Group);
+    renderPlayerBalls('p1-balls',player1Group);
+    renderPlayerBalls('p2-balls',player2Group);
+
+    let s='';
+    if (gameState==='PLACING') s=aiDifficulty&&currentPlayer===2?'AI beyaz topu yerleştiriyor...':'Beyaz topu yerleştirmek için tıkla.';
+    else if (gameState==='AIMING') {
+        if (aiDifficulty&&currentPlayer===2) s='<span class="inline-flex items-center gap-1 text-blue-400 font-semibold">🤖 AI Hedef Seçiyor <span class="ai-thinking"><span></span><span></span><span></span></span></span>';
+        else if (ballInHand) s='<span class="text-green-400 font-semibold">Serbest atış — beyaz topu sürükleyebilirsin</span>';
+        else s='Masaya basılı tutarak nişan al → sol panelden geri çekerek vur';
+    }
+    else if (gameState==='GAMEOVER') s='Oyun bitti. Yeniden başlamak için "Topları Yeniden Diz"e bas.';
+    document.getElementById('status-text').innerHTML=s;
+}
+
+function startTimer() {
+    clearInterval(timerInterval);
+    turnTimer=30;
+    const d=document.getElementById('timer-display');
+    d.innerText=turnTimer; d.style.color='#facc15';
+    timerInterval=setInterval(()=>{
+        if(gameState!=='AIMING'&&gameState!=='PLACING') return;
+        if(aiDifficulty&&currentPlayer===2) return;
+        turnTimer--;
+        d.innerText=turnTimer;
+        if(turnTimer<=5) d.style.color='#ef4444';
+        if(turnTimer<=0){clearInterval(timerInterval);foulThisTurn=true;evaluateTurn(true);}
+    },1000);
+}
+
+let annTimeout;
+function showAnnouncement(title, sub='') {
+    const el=document.getElementById('announcement');
+    document.getElementById('announce-title').innerText=title;
+    document.getElementById('announce-sub').innerText=sub;
+    el.classList.add('visible');
+    clearTimeout(annTimeout);
+    const dur = sub ? 2200 : 1600;
+    annTimeout=setTimeout(()=>el.classList.remove('visible'), dur);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// BALL CLASS
+// ═══════════════════════════════════════════════════════════════
+class Ball {
+    constructor(x,y,n) {
+        this.x=x;this.y=y;this.number=n;this.color=BALL_COLORS[n];
+        this.radius=BALL_RADIUS;this.vx=0;this.vy=0;
+        this.active=true;this.pocketing=null;this.scale=1;
+        this.dot3D={x:0,y:0,z:1};this.angle=0;
+    }
+    draw(ctx) {
+        if(!this.active) return;
+        ctx.save();ctx.translate(this.x,this.y);ctx.scale(this.scale,this.scale);
+        if(this.scale>0.3){ctx.beginPath();ctx.arc(2.5,3.5,this.radius,0,Math.PI*2);ctx.fillStyle=`rgba(0,0,0,${0.5*this.scale})`;ctx.fill();ctx.closePath();}
+        ctx.save();ctx.beginPath();ctx.arc(0,0,this.radius,0,Math.PI*2);ctx.clip();
+        if(this.number>=9&&this.number<=15){ctx.fillStyle='#F8F8F8';ctx.fill();ctx.save();ctx.rotate(this.angle);ctx.fillStyle=this.color;ctx.fillRect(-this.radius,-this.radius*0.45,this.radius*2,this.radius*0.9);ctx.restore();}
+        else{ctx.fillStyle=this.color;ctx.fill();}
+        if(this.number!==0&&this.dot3D.z>0){let px=this.dot3D.x*this.radius*0.85,py=this.dot3D.y*this.radius*0.85,rot=Math.atan2(this.dot3D.y,this.dot3D.x),sq=Math.max(0.15,this.dot3D.z);ctx.save();ctx.translate(px,py);ctx.rotate(rot);ctx.beginPath();ctx.ellipse(0,0,this.radius*0.65*sq,this.radius*0.65,0,0,Math.PI*2);ctx.fillStyle='#FFFFFF';ctx.fill();ctx.scale(sq,1);ctx.rotate(-rot);ctx.rotate(this.angle);ctx.fillStyle='#000000';ctx.font='900 8.5px "Inter",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(this.number,0,0.5);ctx.restore();}
+        ctx.restore();
+        let lm=Math.max(0,this.scale);
+        let sp=ctx.createRadialGradient(-this.radius*0.3,-this.radius*0.3,0.5,-this.radius*0.3,-this.radius*0.3,this.radius*0.7);sp.addColorStop(0,`rgba(255,255,255,${0.9*lm})`);sp.addColorStop(0.3,`rgba(255,255,255,${0.2*lm})`);sp.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=sp;ctx.beginPath();ctx.arc(0,0,this.radius,0,Math.PI*2);ctx.fill();
+        let am=ctx.createRadialGradient(0,0,this.radius*0.5,0,0,this.radius);am.addColorStop(0,'rgba(0,0,0,0)');am.addColorStop(0.8,'rgba(0,0,0,0.3)');am.addColorStop(1,`rgba(0,0,0,${0.85*lm})`);ctx.fillStyle=am;ctx.beginPath();ctx.arc(0,0,this.radius,0,Math.PI*2);ctx.fill();
+        if(this.number===0&&gameState==='AIMING'){ctx.beginPath();ctx.arc(0,0,this.radius+2+Math.sin(Date.now()/150)*2,0,Math.PI*2);ctx.strokeStyle=ballInHand?'rgba(34,197,94,0.9)':'rgba(59,130,246,0.6)';ctx.lineWidth=ballInHand?2.5:1.5;ctx.stroke();}
+        ctx.restore();
+    }
+}
+
+let balls = [];
+
+function initTable() {
+    balls=[];
+    balls.push(new Ball(HEAD_SPOT_X,H/2,0));
+    const fx=PLAY_AREA_START_X+PLAY_AREA_W*0.75, rs=Math.sqrt(3)*BALL_RADIUS*1.01;
+    const ro=[1,9,2,10,8,3,11,4,12,5,13,6,14,7,15];
+    let idx=0;
+    for(let r=0;r<5;r++) for(let c=0;c<=r;c++){balls.push(new Ball(fx+r*rs,H/2-r*BALL_RADIUS*1.01+c*BALL_RADIUS*2.02,ro[idx]));idx++;}
+    gameState='PLACING'; isBreakShot=true; hitPower=0;
+    updateHUD();
+}
+
+function isValidPlacement(x,y) {
+    if(x<PLAY_AREA_START_X+BALL_RADIUS||x>PLAY_AREA_START_X+PLAY_AREA_W-BALL_RADIUS) return false;
+    if(y<PLAY_AREA_START_Y+BALL_RADIUS||y>PLAY_AREA_START_Y+PLAY_AREA_H-BALL_RADIUS) return false;
+    if(isBreakShot&&x>HEAD_SPOT_X) return false;
+    for(let b of balls){if(b.number!==0&&b.active&&!b.pocketing&&Math.hypot(x-b.x,y-b.y)<=BALL_RADIUS*2+1) return false;}
+    return true;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// MASA KONTROLÜ — Sadece sürüklerken nişan alır
+// ═══════════════════════════════════════════════════════════════
+function getCanvasPos(e) {
+    const rect=canvas.getBoundingClientRect();
+    let cx=e.clientX,cy=e.clientY;
+    if(e.touches?.length>0){cx=e.touches[0].clientX;cy=e.touches[0].clientY;}
+    else if(e.changedTouches?.length>0){cx=e.changedTouches[0].clientX;cy=e.changedTouches[0].clientY;}
+    return {x:(cx-rect.left)*(canvas.width/rect.width),y:(cy-rect.top)*(canvas.height/rect.height)};
+}
+
+function handlePointerDown(e) {
+    if(gameView.classList.contains('hidden-view')) return;
+    if(e.target.closest('button')) return;
+    if(e.type==='touchstart') e.preventDefault();
+    if(aiDifficulty&&currentPlayer===2) return;
+
+    const pos=getCanvasPos(e);
+    mouseX=pos.x; mouseY=pos.y;
+    const wb=balls.find(b=>b.number===0);
+    if(!wb||!wb.active) return;
+
+    if(gameState==='PLACING') {
+        if(isValidPlacement(mouseX,mouseY)){
+            wb.x=mouseX; wb.y=mouseY;
+            if(Math.hypot(mouseX-wb.x,mouseY-wb.y)<BALL_RADIUS*3){
+                strokePhase='dragging_white'; isPointerDown=true;
+            } else {
+                gameState='AIMING'; updateHUD();
+            }
+        }
+        return;
+    }
+
+    if(gameState==='AIMING') {
+        if((ballInHand||isBreakShot)&&Math.hypot(mouseX-wb.x,mouseY-wb.y)<=BALL_RADIUS*3.5) {
+            strokePhase='dragging_white'; isPointerDown=true; return;
+        }
+        isPointerDown=true;
+        strokePhase='aiming';
+        cueAngle=Math.atan2(mouseY-wb.y,mouseX-wb.x);
+    }
+}
+
+function handlePointerMove(e) {
+    if(gameView.classList.contains('hidden-view')) return;
+    if(e.type==='touchmove') e.preventDefault();
+    if(aiDifficulty&&currentPlayer===2) return;
+
+    const pos=getCanvasPos(e); mouseX=pos.x; mouseY=pos.y;
+
+    if(strokePhase==='dragging_white') {
+        const wb=balls.find(b=>b.number===0);
+        if(wb&&isValidPlacement(mouseX,mouseY)){wb.x=mouseX;wb.y=mouseY;}
+        return; 
+    }
+
+    if(!isPointerDown) return;
+    const wb=balls.find(b=>b.number===0);
+    if(!wb||!wb.active) return;
+
+    if(strokePhase==='aiming') {
+        cueAngle=Math.atan2(mouseY-wb.y,mouseX-wb.x);
+    }
+}
+
+function handlePointerUp(e) {
+    if(gameView.classList.contains('hidden-view')) return;
+    if(e.type==='touchend') e.preventDefault();
+    if(aiDifficulty&&currentPlayer===2){isPointerDown=false;return;}
+
+    if(strokePhase==='dragging_white') {
+        strokePhase='idle'; isPointerDown=false;
+        if(gameState==='PLACING'){gameState='AIMING';updateHUD();}
+        return;
+    }
+    strokePhase='idle'; isPointerDown=false;
+}
+
+canvas.addEventListener('mousedown',  handlePointerDown);
+canvas.addEventListener('mousemove',  handlePointerMove);
+canvas.addEventListener('mouseup',    handlePointerUp);
+canvas.addEventListener('touchstart', handlePointerDown, {passive:false});
+canvas.addEventListener('touchmove',  handlePointerMove, {passive:false});
+canvas.addEventListener('touchend',   handlePointerUp,   {passive:false});
+
+// ═══════════════════════════════════════════════════════════════
+// ÇİZİM
+// ═══════════════════════════════════════════════════════════════
+function drawTableBase() {
+    let wg=ctx.createLinearGradient(0,0,W,H);wg.addColorStop(0,'#5C2E16');wg.addColorStop(0.5,'#3A1806');wg.addColorStop(1,'#5C2E16');ctx.fillStyle=wg;ctx.fillRect(0,0,W,H);
+    let fg=ctx.createRadialGradient(W/2,H/2,50,W/2,H/2,W/2);fg.addColorStop(0,'#166c3a');fg.addColorStop(1,'#0b3e1f');ctx.fillStyle=fg;ctx.fillRect(FRAME_SIZE,FRAME_SIZE,W-2*FRAME_SIZE,H-2*FRAME_SIZE);
+    ctx.beginPath();ctx.moveTo(HEAD_SPOT_X,FRAME_SIZE+CUSHION_DEPTH);ctx.lineTo(HEAD_SPOT_X,H-FRAME_SIZE-CUSHION_DEPTH);ctx.strokeStyle='rgba(255,255,255,0.15)';ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,0.6)';const iW=W-2*FRAME_SIZE,iH=H-2*FRAME_SIZE;
+    for(let i=1;i<8;i++){if(i===4)continue;ctx.beginPath();ctx.arc(FRAME_SIZE+(iW/8)*i,FRAME_SIZE/2,2.5,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(FRAME_SIZE+(iW/8)*i,H-FRAME_SIZE/2,2.5,0,Math.PI*2);ctx.fill();}
+    for(let i=1;i<4;i++){ctx.beginPath();ctx.arc(FRAME_SIZE/2,FRAME_SIZE+(iH/4)*i,2.5,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(W-FRAME_SIZE/2,FRAME_SIZE+(iH/4)*i,2.5,0,Math.PI*2);ctx.fill();}
+}
+function drawPockets() {
+    POCKETS.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,POCKET_RADIUS,0,Math.PI*2);ctx.fillStyle='#050505';ctx.fill();ctx.beginPath();ctx.arc(p.x,p.y,POCKET_RADIUS,0,Math.PI*2);ctx.lineWidth=3;ctx.strokeStyle='#222';ctx.stroke();ctx.beginPath();ctx.arc(p.x,p.y,POCKET_RADIUS-1,Math.PI,Math.PI*1.5);ctx.lineWidth=1.5;ctx.strokeStyle='rgba(255,255,255,0.2)';ctx.stroke();});
+}
+function drawCushions() {
+    ctx.fillStyle='#0B4A22';ctx.strokeStyle='#052A12';ctx.lineWidth=1;
+    const f=FRAME_SIZE,c=CUSHION_DEPTH,p=POCKET_RADIUS,m=5;
+    function dp(pts){ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.closePath();ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(pts[2][0],pts[2][1]);ctx.lineTo(pts[3][0],pts[3][1]);ctx.lineWidth=2;ctx.strokeStyle='rgba(255,255,255,0.15)';ctx.stroke();ctx.lineWidth=1;}
+    dp([[f+p+m,f],[W/2-p+2,f],[W/2-p-12,f+c],[f+p+25,f+c]]);dp([[W/2+p-2,f],[W-f-p-m,f],[W-f-p-25,f+c],[W/2+p+12,f+c]]);dp([[f+p+m,H-f],[W/2-p+2,H-f],[W/2-p-12,H-f-c],[f+p+25,H-f-c]]);dp([[W/2+p-2,H-f],[W-f-p-m,H-f],[W-f-p-25,H-f-c],[W/2+p+12,H-f-c]]);dp([[f,f+p+m],[f,H-f-p-m],[f+c,H-f-p-25],[f+c,f+p+25]]);dp([[W-f,f+p+m],[W-f,H-f-p-m],[W-f-c,H-f-p-25],[W-f-c,f+p+25]]);
+    ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,0.2)';ctx.strokeRect(FRAME_SIZE+CUSHION_DEPTH+2,FRAME_SIZE+CUSHION_DEPTH+2,PLAY_AREA_W-4,PLAY_AREA_H-4);
+}
+
+function getCueColors() { return CUE_CATALOG.find(c=>c.id===selectedCue)||CUE_CATALOG[0]; }
+
+function drawCueAndAim() {
+    if(gameState==='MOVING'||gameState==='PLACING'||gameState==='GAMEOVER') return;
+    
+    // AI'nin hedefleme ve nişan alma animasyonu için buradaki kısıtlamayı gevşettik:
+    // Artık AI sırasındayken de ıstaka ve çizgi gösterilecek!
+    const wb=balls.find(b=>b.number===0);
+    if(!wb||!wb.active) return;
+
+    const sX=Math.cos(cueAngle),sY=Math.sin(cueAngle);
+    let gX=wb.x,gY=wb.y,hitFound=false,hitTarget=null;
+
+    for(let i=0;i<800;i+=2){
+        gX+=sX*2;gY+=sY*2;
+        if(gY-BALL_RADIUS<=PLAY_AREA_START_Y&&((gX>=83&&gX<=390)||(gX>=450&&gX<=757))){hitFound=true;break;}
+        if(gY+BALL_RADIUS>=PLAY_AREA_START_Y+PLAY_AREA_H&&((gX>=83&&gX<=390)||(gX>=450&&gX<=757))){hitFound=true;break;}
+        if(gX-BALL_RADIUS<=PLAY_AREA_START_X&&(gY>=83&&gY<=H-83)){hitFound=true;break;}
+        if(gX+BALL_RADIUS>=PLAY_AREA_START_X+PLAY_AREA_W&&(gY>=83&&gY<=H-83)){hitFound=true;break;}
+        let hC=false;for(let c of INNER_CORNERS){if(Math.hypot(gX-c.x,gY-c.y)<=BALL_RADIUS){hitFound=true;hC=true;break;}}if(hC)break;
+        for(let b of balls){if(b.number!==0&&b.active&&!b.pocketing&&Math.hypot(gX-b.x,gY-b.y)<=BALL_RADIUS*2){hitFound=true;hitTarget=b;break;}}if(hitTarget)break;
+    }
+
+    ctx.beginPath();ctx.moveTo(wb.x+sX*BALL_RADIUS,wb.y+sY*BALL_RADIUS);ctx.lineTo(gX,gY);ctx.strokeStyle='rgba(255,255,255,0.38)';ctx.lineWidth=1.5;ctx.setLineDash([6,4]);ctx.stroke();ctx.setLineDash([]);
+    if(hitFound){ctx.beginPath();ctx.arc(gX,gY,BALL_RADIUS,0,Math.PI*2);ctx.strokeStyle='rgba(255,255,255,0.55)';ctx.lineWidth=1.5;ctx.stroke();}
+    if(hitTarget){
+        let err=Math.sin(cueAngle*25)*0.06,iA=Math.atan2(hitTarget.y-gY,hitTarget.x-gX),vA=iA+err;
+        let pX=hitTarget.x+Math.cos(vA)*40,pY=hitTarget.y+Math.sin(vA)*40;
+        ctx.beginPath();ctx.moveTo(hitTarget.x,hitTarget.y);ctx.lineTo(pX,pY);ctx.strokeStyle='rgba(255,215,0,0.8)';ctx.lineWidth=2.5;ctx.setLineDash([5,5]);ctx.stroke();ctx.setLineDash([]);
+        ctx.beginPath();ctx.arc(pX,pY,3,0,Math.PI*2);ctx.fillStyle='rgba(255,215,0,0.8)';ctx.fill();
+        let cp=sX*Math.sin(iA)-sY*Math.cos(iA),dA=iA+(cp>0?-Math.PI/2:Math.PI/2)-err,dX=gX+Math.cos(dA)*20,dY=gY+Math.sin(dA)*20;
+        ctx.beginPath();ctx.moveTo(gX,gY);ctx.lineTo(dX,dY);ctx.strokeStyle='rgba(255,255,255,0.28)';ctx.lineWidth=1.5;ctx.setLineDash([3,3]);ctx.stroke();ctx.setLineDash([]);
+    }
+
+    const cueData=getCueColors();
+    ctx.save(); ctx.translate(wb.x,wb.y); ctx.rotate(cueAngle);
+
+    let animOffset = 0;
+    if (cueStrikeAnim && cueStrikeAnim.active) {
+        const progress = cueStrikeAnim.frame / cueStrikeAnim.totalFrames;
+        if (progress < 0.4) {
+            animOffset = -(progress / 0.4) * (BALL_RADIUS + 8);
+        } else {
+            animOffset = -((1 - progress) / 0.6) * (BALL_RADIUS + 8) + hitPower * 2.5;
+        }
+    }
+
+    let pullback = BALL_RADIUS + 12 + (currentVisualCueOffset > 0 ? currentVisualCueOffset * 0.12 : 0) + animOffset;
+    if (pullback < 2) pullback = 2;
+
+    const cL=300,tT=3,bT=6;
+    ctx.beginPath();ctx.moveTo(-pullback,-tT/2);ctx.lineTo(-pullback-cL,-bT/2);ctx.lineTo(-pullback-cL,bT/2);ctx.lineTo(-pullback,tT/2);ctx.closePath();
+    let cg=ctx.createLinearGradient(-pullback-cL,0,-pullback,0);cueData.colors.forEach((c,i)=>cg.addColorStop(i/(cueData.colors.length-1),c));ctx.fillStyle=cg;ctx.fill();
+    ctx.fillStyle=cueData.tip;ctx.fillRect(-pullback,-tT/2,2,tT);
+    ctx.restore();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// FİZİK MOTORU
+// ═══════════════════════════════════════════════════════════════
+function updatePhysics() {
+    if(gameState==='PLACING'||gameState==='AIMING'||gameState==='HITTING') return;
+    let anyMoving=false;
+
+    balls.forEach(ball=>{
+        if(!ball.active) return;
+        if(ball.pocketing){
+            anyMoving=true;
+            let dx=ball.pocketing.x-ball.x,dy=ball.pocketing.y-ball.y;
+            ball.vx=ball.vx*0.8+dx*0.05;ball.vy=ball.vy*0.8+dy*0.05;
+            ball.x+=ball.vx;ball.y+=ball.vy;ball.scale*=0.95;
+            let ds=Math.hypot(ball.vx,ball.vy);
+            if(ds>0.01&&ball.scale>0){let th=ds/ball.radius*1.5,ax=-ball.vy/ds,ay=ball.vx/ds,dp=ball.dot3D.x*ax+ball.dot3D.y*ay,cX=ay*ball.dot3D.z,cY=-ax*ball.dot3D.z,cZ=ax*ball.dot3D.y-ay*ball.dot3D.x,co=Math.cos(th),si=Math.sin(th),nX=ball.dot3D.x*co+cX*si+ax*dp*(1-co),nY=ball.dot3D.y*co+cY*si+ay*dp*(1-co),nZ=ball.dot3D.z*co+cZ*si,mg=Math.hypot(nX,nY,nZ);ball.dot3D={x:nX/mg,y:nY/mg,z:nZ/mg};ball.angle+=th;}
+            if(ball.scale<=0.05){ball.scale=0;ball.active=false;ballsPottedThisTurn.push(ball);updateHUD();}
+            return;
+        }
+        let cs=Math.hypot(ball.vx,ball.vy);
+        if(cs>MAX_POWER){ball.vx=ball.vx/cs*MAX_POWER;ball.vy=ball.vy/cs*MAX_POWER;}
+        ball.x+=ball.vx;ball.y+=ball.vy;
+        const sp=Math.hypot(ball.vx,ball.vy);
+        if(sp>0.03){
+            anyMoving=true;let bf=0.020;
+            let ilr=(ball.x-ball.radius<=PLAY_AREA_START_X)||(ball.x+ball.radius>=PLAY_AREA_START_X+PLAY_AREA_W);
+            let itb=(ball.y-ball.radius<=PLAY_AREA_START_Y)||(ball.y+ball.radius>=PLAY_AREA_START_Y+PLAY_AREA_H);
+            if(ilr)bf+=Math.abs(ball.vy)*0.01;if(itb)bf+=Math.abs(ball.vx)*0.01;
+            let ns=Math.max(0,sp-bf);ball.vx*=ns/sp;ball.vy*=ns/sp;
+            let th=sp/ball.radius*0.5,ax=-ball.vy/sp,ay=ball.vx/sp,dp=ball.dot3D.x*ax+ball.dot3D.y*ay,cX=ay*ball.dot3D.z,cY=-ax*ball.dot3D.z,cZ=ax*ball.dot3D.y-ay*ball.dot3D.x,co=Math.cos(th),si=Math.sin(th),nX=ball.dot3D.x*co+cX*si+ax*dp*(1-co),nY=ball.dot3D.y*co+cY*si+ay*dp*(1-co),nZ=ball.dot3D.z*co+cZ*si,mg=Math.hypot(nX,nY,nZ);
+            ball.dot3D={x:nX/mg,y:nY/mg,z:nZ/mg};ball.angle+=th;
+        } else {ball.vx=0;ball.vy=0;}
+    });
+
+    for(let i=0;i<balls.length;i++){for(let j=i+1;j<balls.length;j++){
+        let b1=balls[i],b2=balls[j];
+        if(!b1.active||b1.pocketing||!b2.active||b2.pocketing) continue;
+        let dx=b2.x-b1.x,dy=b2.y-b1.y,dist=Math.hypot(dx,dy);
+        if(dist<BALL_RADIUS*2){
+            if(firstHitBall===null){if(b1.number===0&&b2.number!==0)firstHitBall=b2;if(b2.number===0&&b1.number!==0)firstHitBall=b1;}
+            let ov=(BALL_RADIUS*2)-dist,nx=dx/dist,ny=dy/dist;
+            b1.x-=nx*ov/2;b1.y-=ny*ov/2;b2.x+=nx*ov/2;b2.y+=ny*ov/2;
+            let tx=-ny,ty=nx,dn1=b1.vx*nx+b1.vy*ny,dn2=b2.vx*nx+b2.vy*ny,dt1=b1.vx*tx+b1.vy*ty,dt2=b2.vx*tx+b2.vy*ty,R=0.95;
+            b1.vx=tx*dt1+nx*dn2*R;b1.vy=ty*dt1+ny*dn2*R;b2.vx=tx*dt2+nx*dn1*R;b2.vy=ty*dt2+ny*dn1*R;
+            let rs=Math.hypot(b1.vx-b2.vx,b1.vy-b2.vy);if(rs>0.5)playSound('hit',Math.min(1,rs/10));
+        }
+    }}
+
+    balls.forEach(ball=>{
+        if(!ball.active||ball.pocketing) return;
+        for(let p of POCKETS){if(Math.hypot(ball.x-p.x,ball.y-p.y)<24){ball.pocketing=p;playSound('pocket');return;}}
+        const r=ball.radius,cR=0.55;
+        for(let corner of INNER_CORNERS){let dx=ball.x-corner.x,dy=ball.y-corner.y,dist=Math.hypot(dx,dy);if(dist<r){let ov=r-dist,nx=dx/dist,ny=dy/dist;ball.x+=nx*ov;ball.y+=ny*ov;let dp=ball.vx*nx+ball.vy*ny;if(dp<0){ball.vx=(ball.vx-2*dp*nx)*cR;ball.vy=(ball.vy-2*dp*ny)*cR;if(Math.abs(dp)>0.5)playSound('cushion',Math.min(1,Math.abs(dp)/5));}}}
+        let hc=false;
+        if(ball.x>=83&&ball.x<=390&&ball.y<PLAY_AREA_START_Y+r){ball.y=PLAY_AREA_START_Y+r;ball.vy*=-cR;hc=true;}
+        if(ball.x>=450&&ball.x<=757&&ball.y<PLAY_AREA_START_Y+r){ball.y=PLAY_AREA_START_Y+r;ball.vy*=-cR;hc=true;}
+        if(ball.x>=83&&ball.x<=390&&ball.y>PLAY_AREA_START_Y+PLAY_AREA_H-r){ball.y=PLAY_AREA_START_Y+PLAY_AREA_H-r;ball.vy*=-cR;hc=true;}
+        if(ball.x>=450&&ball.x<=757&&ball.y>PLAY_AREA_START_Y+PLAY_AREA_H-r){ball.y=PLAY_AREA_START_Y+PLAY_AREA_H-r;ball.vy*=-cR;hc=true;}
+        if(ball.y>=83&&ball.y<=397&&ball.x<PLAY_AREA_START_X+r){ball.x=PLAY_AREA_START_X+r;ball.vx*=-cR;hc=true;}
+        if(ball.y>=83&&ball.y<=397&&ball.x>PLAY_AREA_START_X+PLAY_AREA_W-r){ball.x=PLAY_AREA_START_X+PLAY_AREA_W-r;ball.vx*=-cR;hc=true;}
+        if(hc){let im=Math.hypot(ball.vx,ball.vy);if(im>0.5)playSound('cushion',Math.min(1,im/5));}
+        for(let jaw of ANGLED_JAWS){let ab={x:jaw.x2-jaw.x1,y:jaw.y2-jaw.y1},ap={x:ball.x-jaw.x1,y:ball.y-jaw.y1},l2=ab.x*ab.x+ab.y*ab.y,t=Math.max(0,Math.min(1,(ap.x*ab.x+ap.y*ab.y)/l2)),cx2=jaw.x1+ab.x*t,cy2=jaw.y1+ab.y*t,dx=ball.x-cx2,dy=ball.y-cy2,dist=Math.hypot(dx,dy);if(dist<r){let nx=dx/dist,ny=dy/dist;ball.x=cx2+nx*r;ball.y=cy2+ny*r;let dp=ball.vx*nx+ball.vy*ny;if(dp<0){ball.vx=(ball.vx-2*dp*nx)*cR;ball.vy=(ball.vy-2*dp*ny)*cR;let im=Math.abs(dp);if(im>0.5)playSound('cushion',Math.min(1,im/5));}}}
+    });
+
+    if(!anyMoving&&gameState==='MOVING') evaluateTurn();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// YAPAY ZEKA (Açılış vuruşu zekası ve hedef taraması güçlendirildi)
+// ═══════════════════════════════════════════════════════════════
+function autoPlaceWhiteForAI() {
+    if(currentPlayer!==2||!aiDifficulty) return;
+    const wb=balls.find(b=>b.number===0);
+    if(!wb) return;
+
+    const myGroup=player2Group;
+    let targets=myGroup?balls.filter(b=>b.active&&getBallGroup(b.number)===myGroup):balls.filter(b=>b.active&&b.number!==0&&b.number!==8);
+    if(targets.length===0) targets=[balls.find(b=>b.number===8&&b.active)].filter(Boolean);
+    if(targets.length===0) { wb.x=HEAD_SPOT_X+(Math.random()*50);wb.y=H/2;gameState='AIMING';scheduleAIMove();return; }
+
+    const prof=AI_PROFILES[aiDifficulty];
+    let bestPos=null,bestScore=-Infinity;
+    const step=prof.planningDepth>0.5?15:25; 
+
+    // Sabitlikten kurtulmak için tarama merkezini hafifçe kaydır (Dinamilik kazandırıldı)
+    let offsetX = (Math.random() - 0.5) * 16;
+    let offsetY = (Math.random() - 0.5) * 16;
+
+    for(let x=PLAY_AREA_START_X+BALL_RADIUS*2 + offsetX; x<PLAY_AREA_START_X+PLAY_AREA_W-BALL_RADIUS*2; x+=step) {
+        for(let y=PLAY_AREA_START_Y+BALL_RADIUS*2 + offsetY; y<PLAY_AREA_START_Y+PLAY_AREA_H-BALL_RADIUS*2; y+=step) {
+            if(!isValidPlacement(x,y)) continue;
+            let posScore=-Infinity;
+            for(let t of targets) {
+                for(let p of POCKETS) {
+                    let dx=p.x-t.x,dy=p.y-t.y,dp=Math.hypot(dx,dy);
+                    let dX=dx/dp,dY=dy/dp;
+                    let ghX=t.x-dX*(BALL_RADIUS*2),ghY=t.y-dY*(BALL_RADIUS*2);
+                    let wdx=ghX-x,wdy=ghY-y,wd=Math.hypot(wdx,wdy);
+                    let align=(wdx/wd)*(-dX)+(wdy/wd)*(-dY);
+                    if(align>0.8){
+                        // En yüksek skora rastgelelik ekle ki hep aynı yeri seçmesin
+                        let s=(align*1500)-wd-dp + (Math.random() * 100); 
+                        if(s>posScore)posScore=s;
+                    }
+                }
+            }
+            if(posScore>bestScore){bestScore=posScore;bestPos={x,y};}
+        }
+    }
+
+    if(bestPos){
+        // Bulunan konuma 2-3 piksellik sapma payı
+        wb.x=bestPos.x + (Math.random() - 0.5)*5;
+        wb.y=bestPos.y + (Math.random() - 0.5)*5;
+    }
+    else {wb.x=HEAD_SPOT_X+(Math.random()*60);wb.y=H/2+((Math.random()-0.5)*100);}
+
+    wb.active=true;wb.scale=1;wb.vx=0;wb.vy=0;wb.pocketing=null;
+    ballInHand=false;
+    gameState='AIMING';
+    updateHUD();
+    scheduleAIMove();
+}
+
+function scheduleAIMove() {
+    if(aiThinkTimeout) clearTimeout(aiThinkTimeout);
+    const prof=AI_PROFILES[aiDifficulty]||AI_PROFILES.medium;
+    aiThinkTimeout=setTimeout(()=>{
+        if(gameState==='AIMING'&&currentPlayer===2) performAIMove();
+    }, prof.thinkDelay);
+}
+
+let aiMemory = { targetNum:null, failCount:0 };
+
+function performAIMove() {
+    if(gameState!=='AIMING'||currentPlayer!==2) return;
+    const wb=balls.find(b=>b.number===0);
+    if(!wb||!wb.active) return;
+
+    const prof=AI_PROFILES[aiDifficulty]||AI_PROFILES.medium;
+    const myGroup=player2Group;
+    const myBallsLeft=myGroup?balls.filter(b=>b.active&&getBallGroup(b.number)===myGroup):balls.filter(b=>b.active&&b.number!==0&&b.number!==8);
+    const eightBall=balls.find(b=>b.number===8&&b.active);
+
+    let validTargets=(myGroup&&myBallsLeft.length===0&&eightBall)?[eightBall]:myBallsLeft;
+    if(!myGroup&&validTargets.length===0) validTargets=balls.filter(b=>b.active&&b.number!==0&&b.number!==8);
+    
+    // YENİ EKLENDİ: AÇILIŞ VURUŞU KONTROLÜ
+    let allShots=[];
+    
+    if (isBreakShot) {
+        // AI açılış vuruşunda ince hesap yapmak yerine 1 numaralı topa (ya da en öndeki topa) sert vurur
+        let apexBall = balls.find(b => b.number === 1 && b.active);
+        if (!apexBall) apexBall = balls.find(b => b.number !== 0 && b.active); // Eğer 1 numara yoksa herhangi birini bul
+        
+        if (apexBall) {
+            allShots.push({
+                type: 'break',
+                target: apexBall,
+                ghX: apexBall.x,
+                ghY: apexBall.y + (Math.random() - 0.5) * 3, // Merkeze çok yakın ufak rastgele sapma
+                score: -9999 // Mutlak öncelik
+            });
+        }
+    } 
+    else {
+        // NORMAL ATIŞLAR İÇİN HESAPLAMA DÖNGÜSÜ
+        if(validTargets.length===0) {
+            if(eightBall) validTargets=[eightBall];
+            else return;
+        }
+
+        const bounds={top:PLAY_AREA_START_Y+BALL_RADIUS,bottom:PLAY_AREA_START_Y+PLAY_AREA_H-BALL_RADIUS,left:PLAY_AREA_START_X+BALL_RADIUS,right:PLAY_AREA_START_X+PLAY_AREA_W-BALL_RADIUS};
+        
+        for(let target of validTargets) {
+            const frustration=(target.number===aiMemory.targetNum)?aiMemory.failCount*1000:0;
+            for(let pocket of POCKETS) {
+                let dx=target.x-pocket.x,dy=target.y-pocket.y,dp2=Math.hypot(dx,dy);
+                let pDirX=dx/dp2,pDirY=dy/dp2;
+                let ghX=target.x+pDirX*(BALL_RADIUS*2),ghY=target.y+pDirY*(BALL_RADIUS*2);
+                let dToG=Math.hypot(ghX-wb.x,ghY-wb.y);
+                let ctgX=(ghX-wb.x)/dToG,ctgY=(ghY-wb.y)/dToG;
+                let dot=-(ctgX*pDirX+ctgY*pDirY);
+                if(dot<0.05) continue;
+
+                let clear=true;
+                for(let o of balls){if(!o.active||o===wb||o===target)continue;if(pointLineDist(o,target,pocket)<BALL_RADIUS*2.05&&isBetween(o,target,pocket))clear=false;if(pointLineDist(o,wb,{x:ghX,y:ghY})<BALL_RADIUS*2.05&&isBetween(o,wb,{x:ghX,y:ghY}))clear=false;}
+
+                if(clear){
+                    let score=dp2+(dToG*1.2)-(dot*300)+frustration;
+                    allShots.push({type:'direct',target,pocket,ghX,ghY,score,dot,dToG,dp2});
+                }
+
+                if(prof.bankShotSkill>0.5&&Math.random()<prof.bankShotSkill) {
+                    const cushions=[{y:bounds.top},{y:bounds.bottom},{x:bounds.left},{x:bounds.right}];
+                    for(let cu of cushions) {
+                        let mPx=pocket.x,mPy=pocket.y;
+                        if(cu.y!==undefined)mPy=cu.y-(pocket.y-cu.y);
+                        if(cu.x!==undefined)mPx=cu.x-(pocket.x-cu.x);
+                        let vx=mPx-target.x,vy=mPy-target.y;
+                        let t2,bX,bY;
+                        if(cu.y!==undefined){if(vy===0)continue;t2=(cu.y-target.y)/vy;if(t2<=0||t2>=1)continue;bX=target.x+vx*t2;bY=cu.y;if(bX<bounds.left||bX>bounds.right)continue;}
+                        else{if(vx===0)continue;t2=(cu.x-target.x)/vx;if(t2<=0||t2>=1)continue;bX=cu.x;bY=target.y+vy*t2;if(bY<bounds.top||bY>bounds.bottom)continue;}
+                        let bd1=Math.hypot(bX-target.x,bY-target.y),bdX=(bX-target.x)/bd1,bdY=(bY-target.y)/bd1;
+                        let bGhX=target.x-bdX*(BALL_RADIUS*2),bGhY=target.y-bdY*(BALL_RADIUS*2);
+                        let bdToG=Math.hypot(bGhX-wb.x,bGhY-wb.y),bcDX=(bGhX-wb.x)/bdToG,bcDY=(bGhY-wb.y)/bdToG;
+                        let bdot=bcDX*bdX+bcDY*bdY;if(bdot<0.1)continue;
+                        let bClear=true;
+                        for(let o of balls){if(!o.active||o===wb||o===target)continue;if(pointLineDist(o,wb,{x:bGhX,y:bGhY})<BALL_RADIUS*2.1&&isBetween(o,wb,{x:bGhX,y:bGhY}))bClear=false;if(pointLineDist(o,target,{x:bX,y:bY})<BALL_RADIUS*2.1&&isBetween(o,target,{x:bX,y:bY}))bClear=false;}
+                        if(bClear){let bs=bd1+Math.hypot(pocket.x-bX,pocket.y-bY)+(bdToG*1.5)-(bdot*200)+800+frustration*0.2;allShots.push({type:'bank',target,pocket,ghX:bGhX,ghY:bGhY,score:bs,dot:bdot,dToG:bdToG,dp2:bd1+200});}
+                    }
+                }
+            }
+        }
+    }
+
+    allShots.sort((a,b)=>a.score-b.score);
+
+    let candidateShots = [];
+    if(allShots.length > 0) {
+        candidateShots.push(allShots[0]);
+        if(allShots.length > 1 && allShots[1].score < allShots[0].score + 250 && Math.random() > 0.3) candidateShots.push(allShots[1]);
+    }
+
+    let finalAngle, finalPower;
+
+    if(candidateShots.length === 0) {
+        let dt = validTargets.sort((a,b)=>Math.hypot(a.x-wb.x,a.y-wb.y)-Math.hypot(b.x-wb.x,b.y-wb.y))[0];
+        finalAngle = Math.atan2(dt.y-wb.y, dt.x-wb.x) + 0.15;
+        finalPower = 2 + Math.random()*2;
+        candidateShots.push({type:'defense', target:dt, ghX:dt.x, ghY:dt.y});
+    }
+
+    // AI'nın insansı düşünme ve hedefe kitlenme evreleri
+    let animPhase = candidateShots.length - 1;
+    let phaseTimer = 0; const phaseDuration = 45; // Tarama süresini uzattık
+    let powerTimer = 0; const powerDuration = 40; 
+
+    if (aiMemory.failCount >= 1 && !isBreakShot) {
+        document.getElementById('status-text').innerHTML = '<span class="inline-flex items-center gap-1 text-orange-400 font-semibold">🤖 AI Sinirlendi! Alternatif Arıyor <span class="ai-thinking"><span></span><span></span><span></span></span></span>';
+    } else {
+        document.getElementById('status-text').innerHTML = '<span class="inline-flex items-center gap-1 text-blue-400 font-semibold">🤖 AI İhtimalleri Değerlendiriyor <span class="ai-thinking"><span></span><span></span><span></span></span></span>';
+    }
+
+    let aiAnim = setInterval(() => {
+        if(gameState!=='AIMING'||currentPlayer!==2){clearInterval(aiAnim);return;}
+
+        if (animPhase >= 0) {
+            let ct = candidateShots[animPhase];
+            let ta = Math.atan2(ct.ghY - wb.y, ct.ghX - wb.x);
+
+            if (ct.type === 'bank') document.getElementById('status-text').innerHTML = '<span class="inline-flex items-center gap-1 text-yellow-400 font-semibold">🤖 Bant Atışı Hesaplanıyor... <span class="ai-thinking"><span></span><span></span><span></span></span></span>';
+            else if (ct.type === 'break') document.getElementById('status-text').innerHTML = '<span class="inline-flex items-center gap-1 text-red-400 font-semibold">🤖 Açılış Vuruşuna Hazırlanıyor... <span class="ai-thinking"><span></span><span></span><span></span></span></span>';
+
+            // Istaka dönüş yumuşatması
+            let diff = ta - cueAngle;
+            while(diff<-Math.PI)diff+=Math.PI*2;while(diff>Math.PI)diff-=Math.PI*2;
+            cueAngle += diff * 0.08;
+
+            phaseTimer++;
+            if (phaseTimer > phaseDuration) {
+                phaseTimer = 0;
+                animPhase--;
+                if (animPhase < 0) {
+                    let best = candidateShots[0];
+                    if(best.target && best.type !== 'break'){
+                        if(best.target.number===aiMemory.targetNum) aiMemory.failCount++;
+                        else {aiMemory.targetNum=best.target.number; aiMemory.failCount=1;}
+                    }
+
+                    if (best.type === 'break') {
+                        finalAngle = Math.atan2(best.ghY - wb.y, best.ghX - wb.x);
+                        finalPower = MAX_POWER * (0.85 + Math.random() * 0.15); // Maksimum güce yakın (%85-%100)
+                        let lockTxt = "Açılış Vuruşu!";
+                        document.getElementById('status-text').innerHTML = `<span class="inline-flex items-center gap-1 text-red-400 font-bold">🤖 ${lockTxt}</span>`;
+                    } else {
+                        let errMargin = (Math.random()-0.5) * prof.maxAngleError * 2;
+                        finalAngle = Math.atan2(best.ghY-wb.y, best.ghX-wb.x) + errMargin;
+
+                        let bp = 3.0;
+                        if (best.score) {
+                            bp = 3.0 + (best.dToG*0.012) + (best.dp2*0.018);
+                            if(best.type==='bank') bp+=2.0;
+                            bp = bp / Math.max(0.2, best.dot);
+                        }
+                        let pErr = (Math.random()-0.5) * prof.powerErrorRatio * bp;
+                        finalPower = Math.max(2.5, Math.min(MAX_POWER*0.95, bp + pErr));
+
+                        let lockTxt = aiMemory.failCount > 1 ? "Bunu Kaçırmayacağım!" : "Hedefe Kilitlendi!";
+                        document.getElementById('status-text').innerHTML = `<span class="inline-flex items-center gap-1 text-red-400 font-semibold">🤖 ${lockTxt}</span>`;
+                    }
+                }
+            }
+        } else if (powerTimer < powerDuration) {
+            strokePhase = 'powering';
+            powerTimer++;
+
+            let diff = finalAngle - cueAngle;
+            while(diff<-Math.PI)diff+=Math.PI*2;while(diff>Math.PI)diff-=Math.PI*2;
+            cueAngle += diff * 0.2; 
+
+            let prog = powerTimer / powerDuration;
+            hitPower = prog * finalPower;
+            currentVisualCueOffset = prog * (cuePowerCanvas?cuePowerCanvas.height-20:80)*0.9;
+            if(cuePowerCanvas) drawCuePowerControl();
+        } else {
+            clearInterval(aiAnim);
+            hitPower=0; currentVisualCueOffset=0;
+            if(cuePowerCanvas) drawCuePowerControl();
+            strokePhase='idle';
+
+            cueAngle = finalAngle;
+            cueStrikeAnim = {active:true, frame:0, totalFrames:12, angle:finalAngle, power:finalPower};
+        }
+    }, 30);
+}
+
+function pointLineDist(p,a,b){
+    let A=p.x-a.x,B=p.y-a.y,C=b.x-a.x,D=b.y-a.y,dot=A*C+B*D,ls=C*C+D*D,par=-1;
+    if(ls!==0)par=dot/ls;let xx,yy;
+    if(par<0){xx=a.x;yy=a.y;}else if(par>1){xx=b.x;yy=b.y;}else{xx=a.x+par*C;yy=a.y+par*D;}
+    return Math.hypot(p.x-xx,p.y-yy);
+}
+function isBetween(p,a,b){
+    let dot=(p.x-a.x)*(b.x-a.x)+(p.y-a.y)*(b.y-a.y);if(dot<0)return false;
+    return dot<=(b.x-a.x)**2+(b.y-a.y)**2;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// OYUN DÖNGÜSÜ
+// ═══════════════════════════════════════════════════════════════
+function gameLoop() {
+    ctx.clearRect(0,0,W,H);
+    updatePhysics();
+    updateCueStrikeAnim(); 
+    drawTableBase();
+    drawPockets();
+    drawCushions();
+    drawCueAndAim();
+    balls.forEach(b=>b.draw(ctx));
+    animationFrameId=requestAnimationFrame(gameLoop);
+}
+
+window.onload = () => {};
+</script>
+</body>
+</html>
